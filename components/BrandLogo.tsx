@@ -33,8 +33,12 @@ export function BrandLogo({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/logo-mark.png"
+        src="/images/logo-mark.webp"
         alt={BRAND.name}
+        width={34}
+        height={28}
+        decoding="async"
+        loading="eager"
         className="h-7 w-auto shrink-0 object-contain mix-blend-multiply"
       />
       <span className="flex flex-col leading-none">

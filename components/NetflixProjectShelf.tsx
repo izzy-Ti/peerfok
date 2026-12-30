@@ -17,8 +17,12 @@ function PosterArt({
     return (
       /* eslint-disable-next-line @next/next/no-img-element */
       <img
-        src="/images/poster-campus.jpg"
+        src="/images/poster-campus.webp"
         alt={project.projectTitle}
+        width={880}
+        height={495}
+        loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
     );
