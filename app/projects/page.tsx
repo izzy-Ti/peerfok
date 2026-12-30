@@ -10,7 +10,7 @@ async function ProjectsContent() {
   ]);
 
   return (
-    <div className="w-full px-6 py-12 sm:px-10 lg:px-16 xl:px-20 space-y-8">
+    <div className="w-full px-8 py-12 sm:px-14 lg:px-20 xl:px-28 space-y-8">
       <div className="border-b border-[#e6e1f2] pb-6">
         <h1 className="font-display text-[28px] font-black uppercase tracking-[-0.03em] text-[#09090b] sm:text-[40px]">
           Projects
@@ -34,7 +34,7 @@ export default function ProjectsPage() {
     <div className="w-full flex-1 bg-[#faf8ff]">
       <Suspense
         fallback={
-          <div className="w-full px-6 py-12 sm:px-10 lg:px-16 xl:px-20">
+          <div className="w-full px-8 py-12 sm:px-14 lg:px-20 xl:px-28">
             <div className="pf-card h-[420px] bg-white" />
           </div>
         }

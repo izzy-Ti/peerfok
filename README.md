@@ -31,9 +31,8 @@ A student project peer-matching platform inspired by Y Combinator Co-Founder Mat
    - Run `/newbot` to create a bot and get `TELEGRAM_BOT_TOKEN` + `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` (without `@`).
    - Run `/setdomain` and register your PeerFok domain (Telegram requires a public domain or tunnel for live widget login).
 
-4. Apply the database schema and optional sample profiles:
-   - Schema: [`db/schema.sql`](db/schema.sql)
-   - Sample profiles (marked `is_demo = TRUE`): [`db/seed.sql`](db/seed.sql)
+4. Apply the database schema:
+   - Schema: [`db/schema.sql`](db/schema.sql) (no mock/sample rows — all profiles and projects come from real Neon Postgres records).
 
 5. Run locally:
    ```bash

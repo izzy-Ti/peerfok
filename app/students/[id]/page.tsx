@@ -42,7 +42,7 @@ async function StudentDetailContent({
   ].filter((l) => l.url);
 
   return (
-    <div className="w-full px-6 py-10 sm:px-10 lg:px-16 xl:px-20">
+    <div className="w-full px-8 py-12 sm:px-14 lg:px-20 xl:px-28">
       <Link
         href="/discover"
         className="mb-6 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6b647d] hover:text-[#6d28d9]"
@@ -263,7 +263,7 @@ export default function StudentDetailPage({
     <div className="w-full flex-1 bg-[#faf8ff]">
       <Suspense
         fallback={
-          <div className="w-full px-6 py-10 sm:px-10 lg:px-16 xl:px-20">
+          <div className="w-full px-8 py-12 sm:px-14 lg:px-20 xl:px-28">
             <div className="pf-card h-[480px] bg-white" />
           </div>
         }

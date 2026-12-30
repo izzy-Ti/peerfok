@@ -4,7 +4,7 @@ import { BrandLogo } from "./BrandLogo";
 export function SiteFooter() {
   return (
     <footer className="w-full border-t border-[#e6e1f2] bg-white">
-      <div className="flex w-full flex-col gap-8 px-6 py-12 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-16 xl:px-20">
+      <div className="flex w-full flex-col gap-8 px-8 py-12 sm:px-14 lg:flex-row lg:items-center lg:justify-between lg:px-20 xl:px-28">
         <BrandLogo compact />
 
         <nav className="flex flex-wrap items-center gap-6 text-[13px] font-medium text-[#6b647d]">
