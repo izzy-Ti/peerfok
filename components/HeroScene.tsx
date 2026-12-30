@@ -37,8 +37,13 @@ export function HeroScene({ children }: { children: React.ReactNode }) {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/hero-peerfok.jpg"
+          src="/images/hero-peerfok.webp"
           alt=""
+          width={1344}
+          height={756}
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
           className="hero-float-bg h-full w-full select-none object-cover object-center opacity-35 md:opacity-80 xl:opacity-100"
         />
       </div>
