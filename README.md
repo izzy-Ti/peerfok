@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PeerFok
 
-## Getting Started
+A student project peer-matching platform inspired by Y Combinator Co-Founder Matching — built with a clean white theme, Telegram-only authentication, and Neon PostgreSQL.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Telegram-only login** with server-side HMAC-SHA256 signature verification (`SHA256(bot_token)` secret key), `auth_date` freshness checks, and single-use replay protection.
+- **Privacy by default**: Telegram `@username` handles and `t.me` links are stripped server-side until both students accept a mutual match.
+- **Comprehensive student builder profiles**: University, degree level, major, graduation year, technical status, primary role, skills, elevator pitch, *"Impressive thing built"*, structured experience entries, intro video (YouTube/Loom safe embed), project pitch & stage, domains, looking-for roles, weekly commitment, and built-in **Edit / Preview** mode.
+- **Discovery feed**: Filter by search keyword, technical/non-technical, role, idea status, commitment, collaboration mode, domain, same campus, saved, or sample profiles. Switch between **Spotlight** (one-by-one deck) and **List** views.
+- **Public projects board (`/projects`)**: Browse open student project pitches without exposing personal Telegram handles or external links.
+- **Invites, matches & chat (`/matches`)**: Send personal-note invites, accept/decline/withdraw, unlock mutual `@telegram` contacts, and message directly inside each match thread.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Configure `.env.local` (copy from `.env.example`):
+   ```env
+   DATABASE_URL=postgresql://...
+   NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=your_bot_username
+   TELEGRAM_BOT_TOKEN=123456:ABC-DEF...
+   SESSION_SECRET=your_random_hex_secret
+   NEXT_PUBLIC_APP_URL=http://localhost:3000
+   ```
 
-## Learn More
+3. Configure your Telegram bot with `@BotFather`:
+   - Run `/newbot` to create a bot and get `TELEGRAM_BOT_TOKEN` + `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` (without `@`).
+   - Run `/setdomain` and register your PeerFok domain (Telegram requires a public domain or tunnel for live widget login).
 
-To learn more about Next.js, take a look at the following resources:
+4. Apply the database schema and optional sample profiles:
+   - Schema: [`db/schema.sql`](db/schema.sql)
+   - Sample profiles (marked `is_demo = TRUE`): [`db/seed.sql`](db/seed.sql)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Run locally:
+   ```bash
+   npm run dev
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — Start development server
+- `npm run build` — Production build
+- `npm run lint` — ESLint check
+- `npx tsc --noEmit` — TypeScript check
+- `node --test tests/core.test.ts` — Core unit tests (Telegram HMAC verification, matching, validation, video embeds)
