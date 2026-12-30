@@ -26,7 +26,7 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#e6e1f2]/80 bg-white/90 backdrop-blur-md">
-      <div className="flex h-16 w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 xl:px-16">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-8 sm:px-14 lg:px-20 xl:px-28">
         <div className="shrink-0">
           <BrandLogo compact />
         </div>

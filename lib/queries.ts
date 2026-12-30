@@ -163,7 +163,7 @@ export async function listPeersForViewer(
     `u.is_active = TRUE`,
   ];
 
-  if (filters.includeDemo === false) {
+  if (filters.includeDemo !== true) {
     conditions.push(`u.is_demo = FALSE`);
   }
 
@@ -510,6 +510,7 @@ export async function listPublicProjects(filters?: {
   const conditions: string[] = [
     `u.profile_completed = TRUE`,
     `u.is_active = TRUE`,
+    `u.is_demo = FALSE`,
     `u.idea_status = 'have_idea'`,
     `u.project_title <> ''`,
   ];
@@ -629,10 +630,10 @@ export async function getPlatformStats(): Promise<PlatformStats> {
     matches_count: string;
   }>(`
     SELECT
-      (SELECT COUNT(*) FROM users WHERE profile_completed = TRUE AND is_active = TRUE) AS total_builders,
+      (SELECT COUNT(*) FROM users WHERE profile_completed = TRUE AND is_active = TRUE AND is_demo = FALSE) AS total_builders,
       (SELECT COUNT(*) FROM users WHERE profile_completed = TRUE AND is_active = TRUE AND is_demo = FALSE) AS real_builders,
-      (SELECT COUNT(*) FROM users WHERE profile_completed = TRUE AND is_active = TRUE AND idea_status = 'have_idea' AND project_title <> '') AS active_projects,
-      (SELECT COUNT(DISTINCT LOWER(university)) FROM users WHERE profile_completed = TRUE AND is_active = TRUE AND university <> '') AS universities_count,
+      (SELECT COUNT(*) FROM users WHERE profile_completed = TRUE AND is_active = TRUE AND is_demo = FALSE AND idea_status = 'have_idea' AND project_title <> '') AS active_projects,
+      (SELECT COUNT(DISTINCT LOWER(university)) FROM users WHERE profile_completed = TRUE AND is_active = TRUE AND is_demo = FALSE AND university <> '') AS universities_count,
       (SELECT COUNT(*) FROM invites WHERE status = 'accepted') AS matches_count
   `);
 

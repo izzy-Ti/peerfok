@@ -50,7 +50,6 @@ export function DiscoverClient({
   const [workMode, setWorkMode] = useState("all");
   const [domain, setDomain] = useState("all");
   const [sameUniversity, setSameUniversity] = useState(false);
-  const [includeDemo, setIncludeDemo] = useState(true);
   const [savedOnly, setSavedOnly] = useState(false);
 
   const [inviteTarget, setInviteTarget] = useState<PeerProfile | null>(null);
@@ -74,7 +73,6 @@ export function DiscoverClient({
         if (workMode !== "all") sp.set("workMode", workMode);
         if (domain !== "all") sp.set("domain", domain);
         if (sameUniversity) sp.set("sameUniversity", "true");
-        if (!includeDemo) sp.set("includeDemo", "false");
         if (savedOnly) sp.set("savedOnly", "true");
         if (overrides?.includeSkipped) sp.set("includeSkipped", "true");
 
@@ -96,7 +94,6 @@ export function DiscoverClient({
       workMode,
       domain,
       sameUniversity,
-      includeDemo,
       savedOnly,
     ],
   );
@@ -123,7 +120,6 @@ export function DiscoverClient({
     setWorkMode("all");
     setDomain("all");
     setSameUniversity(false);
-    setIncludeDemo(true);
     setSavedOnly(false);
   }
 
@@ -441,15 +437,6 @@ export function DiscoverClient({
             className="h-3.5 w-3.5 accent-[#6d28d9]"
           />
           <span>Saved profiles only</span>
-        </label>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={includeDemo}
-            onChange={(e) => setIncludeDemo(e.target.checked)}
-            className="h-3.5 w-3.5 accent-[#6d28d9]"
-          />
-          <span>Include sample profiles</span>
         </label>
         <button
           type="button"

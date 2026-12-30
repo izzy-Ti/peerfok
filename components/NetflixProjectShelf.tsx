@@ -71,7 +71,7 @@ export function NetflixProjectShelf({
 
   return (
     <section className="w-full border-y border-[#e6e1f2] bg-[#faf8ff] py-16 sm:py-20">
-      <div className="mb-8 flex items-end justify-between gap-4 px-6 sm:px-10 lg:px-16 xl:px-20">
+      <div className="mb-8 flex items-end justify-between gap-4 px-8 sm:px-14 lg:px-20 xl:px-28">
         <h2 className="font-display text-[24px] font-extrabold uppercase tracking-[-0.03em] text-[#09090b] sm:text-[34px]">
           Trending Projects
         </h2>
@@ -105,7 +105,7 @@ export function NetflixProjectShelf({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar flex gap-6 overflow-x-auto px-6 pb-2 sm:px-10 lg:px-16 xl:px-20 snap-x snap-mandatory"
+        className="no-scrollbar flex gap-6 overflow-x-auto px-8 pb-2 sm:px-14 lg:px-20 xl:px-28 snap-x snap-mandatory"
       >
         {projects.map((proj, idx) => (
           <Link

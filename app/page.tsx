@@ -1,64 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
-import { getPlatformStats, listPublicProjects } from "@/lib/queries";
+import { getCurrentUser, mapOwnerRow, type RawUserRow } from "@/lib/auth";
 import { query } from "@/lib/db";
-import type { RawUserRow } from "@/lib/auth";
-import { mapOwnerRow } from "@/lib/auth";
+import { getPlatformStats, listPublicProjects } from "@/lib/queries";
 import { HeroScene } from "@/components/HeroScene";
 import { NetflixProjectShelf } from "@/components/NetflixProjectShelf";
 import { ProfileCard } from "@/components/ProfileCard";
 import { SparkGlyph } from "@/components/BrandLogo";
-import type { StudentProfileBase } from "@/lib/types";
-
-const SAMPLE_PREVIEW_PROFILE: StudentProfileBase = {
-  id: "sample-preview",
-  displayName: "Selam Bekele",
-  firstName: "Selam",
-  lastName: "Bekele",
-  photoUrl: null,
-  university: "Addis Ababa University",
-  degreeLevel: "undergrad",
-  major: "Computer Science",
-  graduationYear: 2027,
-  city: "Addis Ababa",
-  country: "Ethiopia",
-  timezone: "UTC+03:00 (EAT / MSK)",
-  workMode: "hybrid",
-  openToOtherCampuses: true,
-  isTechnical: true,
-  primaryRole: "engineering",
-  skills: ["TypeScript", "Next.js", "Node.js", "Postgres", "Python"],
-  elevatorPitch:
-    "CS student focused on offline-first web tools for university campuses. I ship clean full-stack MVPs fast.",
-  impressiveAccomplishment:
-    "Built an exam past-paper search engine used by 2,400+ engineering students before finals week on a $5 server.",
-  experiences: [],
-  githubUrl: "",
-  linkedinUrl: "",
-  portfolioUrl: "",
-  xUrl: "",
-  introVideoUrl: "",
-  ideaStatus: "have_idea",
-  projectTitle: "CampusSwap",
-  projectPitch:
-    "Peer-to-peer textbook, lab kit, and calculator exchange for verified university students with Telegram handoff.",
-  projectStage: "prototype",
-  projectDomains: ["Campus Life", "EdTech"],
-  lookingForRoles: ["design", "growth_business"],
-  lookingForSummary:
-    "Looking for a product designer or campus growth lead to shape onboarding and talk to 50 students this month.",
-  commitmentLevel: "part_time_10_20",
-  hoursPerWeek: 14,
-  compensationExpectation: "equal_equity",
-  isActive: true,
-  isDemo: true,
-  profileCompleted: true,
-  profileViews: 142,
-  createdAt: "2026-12-30T00:00:00.000Z",
-  updatedAt: "2026-12-30T00:00:00.000Z",
-};
 
 const STEPS = [
   {
@@ -141,6 +90,29 @@ async function TrendingProjectsSection() {
     getCurrentUser(),
     listPublicProjects(),
   ]);
+
+  if (projects.length === 0) {
+    return (
+      <section className="w-full border-y border-[#e6e1f2] bg-[#faf8ff] px-8 py-16 sm:px-14 lg:px-20 xl:px-28">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-display text-[24px] font-extrabold uppercase tracking-[-0.03em] text-[#09090b] sm:text-[32px]">
+              Trending Projects
+            </h2>
+            <p className="mt-2 text-[14px] text-[#6b647d]">
+              No projects posted yet. Sign in with Telegram to list the first
+              project.
+            </p>
+          </div>
+          <Link href="/login" className="pf-btn-primary shrink-0 px-5 py-2.5 text-[13px]">
+            <span>Post a project</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <NetflixProjectShelf
       projects={projects}
@@ -152,7 +124,7 @@ async function TrendingProjectsSection() {
 async function StatsBand() {
   const stats = await getPlatformStats();
   const items = [
-    { label: "Builders", value: stats.totalBuilders.toString() },
+    { label: "Builders", value: stats.realBuilders.toString() },
     { label: "Projects", value: stats.activeProjects.toString() },
     { label: "Campuses", value: stats.universitiesCount.toString() },
     { label: "Matches", value: stats.matchesCount.toString() },
@@ -177,21 +149,40 @@ async function StatsBand() {
   );
 }
 
-async function SampleProfilesGrid() {
+async function BuildersGrid() {
   const [user, rows] = await Promise.all([
     getCurrentUser(),
     query<RawUserRow>(
       `SELECT * FROM users
-       WHERE profile_completed = TRUE AND is_active = TRUE
-       ORDER BY is_demo ASC, updated_at DESC
+       WHERE profile_completed = TRUE AND is_active = TRUE AND is_demo = FALSE
+       ORDER BY updated_at DESC
        LIMIT 3`,
     ),
   ]);
 
-  const profiles =
-    rows.rows.length > 0
-      ? rows.rows.map((r) => mapOwnerRow({ ...r, telegram_id: "0", telegram_username: null }))
-      : [SAMPLE_PREVIEW_PROFILE];
+  if (rows.rows.length === 0) {
+    return (
+      <div className="pf-card flex flex-col items-start justify-between gap-4 p-8 sm:flex-row sm:items-center sm:p-10">
+        <div>
+          <p className="text-[17px] font-bold text-[#09090b]">
+            No builders have joined yet.
+          </p>
+          <p className="mt-1 text-[14px] text-[#6b647d]">
+            Sign in with Telegram to create the first student profile in the
+            database.
+          </p>
+        </div>
+        <Link href="/login" className="pf-btn-dark shrink-0 px-5 py-2.5 text-[13px]">
+          <span>Sign in with Telegram</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    );
+  }
+
+  const profiles = rows.rows.map((r) =>
+    mapOwnerRow({ ...r, telegram_id: "0", telegram_username: null }),
+  );
 
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -265,15 +256,15 @@ export default function HomePage() {
         </div>
       </HeroScene>
 
-      {/* STATS */}
+      {/* LIVE DB STATS */}
       <Suspense fallback={<div className="h-[116px] w-full border-y border-[#e6e1f2] bg-white" />}>
         <StatsBand />
       </Suspense>
 
-      {/* NETFLIX-STYLE TRENDING PROJECTS */}
+      {/* LIVE DB TRENDING PROJECTS */}
       <Suspense
         fallback={
-          <section className="h-[460px] w-full border-b border-[#e6e1f2] bg-[#faf8ff]" />
+          <section className="h-[180px] w-full border-b border-[#e6e1f2] bg-[#faf8ff]" />
         }
       >
         <TrendingProjectsSection />
@@ -282,7 +273,7 @@ export default function HomePage() {
       {/* SIMPLE 4-STEP FLOW */}
       <section
         id="how-it-works"
-        className="w-full border-b border-[#e6e1f2] bg-white px-6 py-20 sm:px-10 lg:px-16 xl:px-20"
+        className="w-full border-b border-[#e6e1f2] bg-white px-8 py-20 sm:px-14 lg:px-20 xl:px-28"
       >
         <h2 className="font-display text-[24px] font-extrabold uppercase tracking-[-0.03em] text-[#09090b] sm:text-[34px]">
           How it works
@@ -305,8 +296,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CLEAN SIMPLE PROFILE PREVIEW */}
-      <section className="w-full border-b border-[#e6e1f2] bg-[#faf8ff] px-6 py-20 sm:px-10 lg:px-16 xl:px-20">
+      {/* LIVE DB STUDENT BUILDERS */}
+      <section className="w-full border-b border-[#e6e1f2] bg-[#faf8ff] px-8 py-20 sm:px-14 lg:px-20 xl:px-28">
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="font-display text-[24px] font-extrabold uppercase tracking-[-0.03em] text-[#09090b] sm:text-[34px]">
             Student builders
@@ -322,21 +313,17 @@ export default function HomePage() {
 
         <Suspense
           fallback={
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-[400px] rounded-[24px] border border-[#e6e1f2] bg-white" />
-              ))}
-            </div>
+            <div className="h-[180px] rounded-[10px] border border-[#e6e1f2] bg-white" />
           }
         >
-          <SampleProfilesGrid />
+          <BuildersGrid />
         </Suspense>
       </section>
 
       {/* CLEAN FAQ */}
       <section
         id="faq"
-        className="w-full border-b border-[#e6e1f2] bg-white px-6 py-20 sm:px-10 lg:px-16 xl:px-20"
+        className="w-full border-b border-[#e6e1f2] bg-white px-8 py-20 sm:px-14 lg:px-20 xl:px-28"
       >
         <div className="grid w-full grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
@@ -361,7 +348,7 @@ export default function HomePage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="w-full bg-[#6d28d9] px-6 py-20 text-white sm:px-10 lg:px-16 xl:px-20">
+      <section className="w-full bg-[#6d28d9] px-8 py-20 text-white sm:px-14 lg:px-20 xl:px-28">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
           <h2 className="font-display text-[28px] font-black uppercase leading-[1.05] tracking-[-0.03em] text-white sm:text-[42px]">
             Stop building alone.

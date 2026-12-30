@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     workMode: (sp.get("workMode") as WorkMode | "all") || "all",
     domain: sp.get("domain") || "all",
     sameUniversity: sp.get("sameUniversity") === "true",
-    includeDemo: sp.get("includeDemo") !== "false",
+    includeDemo: false,
     includeSkipped: sp.get("includeSkipped") === "true",
     savedOnly: sp.get("savedOnly") === "true",
   });
