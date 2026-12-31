@@ -665,3 +665,20 @@ export async function incrementProfileViews(
     [targetId],
   ).catch(() => {});
 }
+
+export async function getProfileActivityCounts(userId: string): Promise<{
+  invitesSent: number;
+  matchesCount: number;
+}> {
+  const res = await query<{ invites_sent: string; matches_count: string }>(
+    `SELECT
+       COUNT(*) FILTER (WHERE sender_id = $1 AND status <> 'withdrawn') AS invites_sent,
+       COUNT(*) FILTER (WHERE status = 'accepted' AND (sender_id = $1 OR receiver_id = $1)) AS matches_count
+     FROM invites`,
+    [userId],
+  );
+  return {
+    invitesSent: Number(res.rows[0]?.invites_sent ?? 0),
+    matchesCount: Number(res.rows[0]?.matches_count ?? 0),
+  };
+}

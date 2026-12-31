@@ -17,51 +17,50 @@ const optionalUrl = z
   .refine((val) => val === "" || isSafeHttpUrl(val), {
     message: "Please enter a valid http:// or https:// URL.",
   })
-  .transform((val) => {
-    if (!val) return "";
-    return val;
-  });
+  .transform((val) => val || "");
 
 export const experienceItemSchema = z.object({
-  title: z.string().trim().min(1, "Role or project title is required.").max(100),
-  org: z.string().trim().min(1, "Org, club, or course is required.").max(100),
+  title: z.string().trim().min(1).max(100),
+  org: z.string().trim().min(1).max(100),
   period: z.string().trim().max(50).default(""),
   summary: z.string().trim().max(400).default(""),
 });
 
+/**
+ * Streamlined low-friction profile schema: only 4 quick essentials are required
+ * so students finish onboarding in ~20 seconds. Everything else is optional.
+ */
 export const profileFormSchema = z.object({
   displayName: z
     .string()
     .trim()
-    .min(2, "Display name must be at least 2 characters.")
-    .max(80, "Display name must be 80 characters or fewer."),
+    .min(2, "Enter your name (at least 2 characters).")
+    .max(80),
   university: z
     .string()
     .trim()
-    .min(2, "Please enter your school or university.")
+    .min(2, "Enter your school or university.")
     .max(120),
-  degreeLevel: z.enum([
-    "high_school",
-    "undergrad",
-    "masters",
-    "phd",
-    "gap_year",
-    "recent_grad",
-  ]),
-  major: z
-    .string()
-    .trim()
-    .min(2, "Please enter your major or focus area.")
-    .max(100),
+  degreeLevel: z
+    .enum([
+      "high_school",
+      "undergrad",
+      "masters",
+      "phd",
+      "gap_year",
+      "recent_grad",
+    ])
+    .default("undergrad"),
+  major: z.string().trim().max(100).default(""),
   graduationYear: z
     .union([z.number().int().min(2020).max(2036), z.null()])
     .default(null),
-  city: z.string().trim().min(1, "City is required.").max(80),
-  country: z.string().trim().min(2, "Country is required.").max(80),
+  city: z.string().trim().max(80).default(""),
+  country: z.string().trim().max(80).default(""),
   timezone: z.string().trim().max(40).default(""),
-  workMode: z.enum(["in_person", "remote", "hybrid"]),
+  workMode: z.enum(["in_person", "remote", "hybrid"]).default("hybrid"),
   openToOtherCampuses: z.boolean().default(true),
-  isTechnical: z.boolean(),
+  isTechnical: z.boolean().default(true),
   primaryRole: z.enum([
     "engineering",
     "design",
@@ -71,36 +70,28 @@ export const profileFormSchema = z.object({
     "hardware",
     "other",
   ]),
-  skills: z
-    .array(z.string().trim().min(1).max(40))
-    .min(1, "Add at least one skill.")
-    .max(16, "Choose up to 16 skills."),
+  skills: z.array(z.string().trim().min(1).max(40)).max(16).default([]),
   elevatorPitch: z
     .string()
     .trim()
-    .min(20, "Write at least 20 characters introducing yourself.")
-    .max(600, "Keep your intro under 600 characters."),
-  impressiveAccomplishment: z
-    .string()
-    .trim()
-    .min(15, "Share at least one concrete thing you've built or achieved.")
-    .max(1000, "Keep this under 1,000 characters."),
+    .min(5, "Write a short one-line bio.")
+    .max(600),
+  impressiveAccomplishment: z.string().trim().max(1000).default(""),
   experiences: z.array(experienceItemSchema).max(6).default([]),
   githubUrl: optionalUrl.default(""),
   linkedinUrl: optionalUrl.default(""),
   portfolioUrl: optionalUrl.default(""),
   xUrl: optionalUrl.default(""),
   introVideoUrl: optionalUrl.default(""),
-  ideaStatus: z.enum(["have_idea", "exploring", "open_to_join"]),
+  ideaStatus: z
+    .enum(["have_idea", "exploring", "open_to_join"])
+    .default("exploring"),
   projectTitle: z.string().trim().max(120).default(""),
   projectPitch: z.string().trim().max(1000).default(""),
   projectStage: z
     .enum(["idea", "hackathon", "prototype", "mvp", "users"])
     .default("idea"),
-  projectDomains: z
-    .array(z.string().trim().min(1).max(40))
-    .min(1, "Select at least one domain of interest.")
-    .max(6, "Select up to 6 domains."),
+  projectDomains: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   lookingForRoles: z
     .array(
       z.enum([
@@ -113,46 +104,29 @@ export const profileFormSchema = z.object({
         "other",
       ]),
     )
-    .min(1, "Pick at least one role you're looking for in a peer.")
-    .max(5),
-  lookingForSummary: z
-    .string()
-    .trim()
-    .min(15, "Describe what kind of peer you want to build with.")
-    .max(600),
-  commitmentLevel: z.enum([
-    "hackathon_weekend",
-    "part_time_5_10",
-    "part_time_10_20",
-    "full_time_summer",
-    "full_time_startup",
-  ]),
-  hoursPerWeek: z.number().int().min(1).max(80),
-  compensationExpectation: z.enum([
-    "learning_portfolio",
-    "course_credit",
-    "hackathon_prize",
-    "equal_equity",
-    "equity_discuss",
-  ]),
+    .max(5)
+    .default([]),
+  lookingForSummary: z.string().trim().max(600).default(""),
+  commitmentLevel: z
+    .enum([
+      "hackathon_weekend",
+      "part_time_5_10",
+      "part_time_10_20",
+      "full_time_summer",
+      "full_time_startup",
+    ])
+    .default("part_time_10_20"),
+  hoursPerWeek: z.number().int().min(1).max(80).default(10),
+  compensationExpectation: z
+    .enum([
+      "learning_portfolio",
+      "course_credit",
+      "hackathon_prize",
+      "equal_equity",
+      "equity_discuss",
+    ])
+    .default("learning_portfolio"),
   isActive: z.boolean().default(true),
-}).superRefine((val, ctx) => {
-  if (val.ideaStatus === "have_idea") {
-    if (val.projectTitle.length < 3) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["projectTitle"],
-        message: "Give your project idea a short title.",
-      });
-    }
-    if (val.projectPitch.length < 20) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["projectPitch"],
-        message: "Describe your project idea in at least 20 characters.",
-      });
-    }
-  }
 });
 
 export type ProfileFormInput = z.infer<typeof profileFormSchema>;
@@ -162,8 +136,8 @@ export const inviteCreateSchema = z.object({
   note: z
     .string()
     .trim()
-    .min(10, "Write a short personal note (at least 10 characters).")
-    .max(600, "Keep your invite note under 600 characters."),
+    .min(5, "Write a short note (at least 5 characters).")
+    .max(600),
 });
 
 export const inviteRespondSchema = z.object({
@@ -175,7 +149,7 @@ export const messageCreateSchema = z.object({
     .string()
     .trim()
     .min(1, "Message cannot be empty.")
-    .max(1000, "Keep messages under 1,000 characters."),
+    .max(1000),
 });
 
 export function normalizeExternalUrl(raw: string): string {
@@ -191,7 +165,9 @@ export function normalizeExternalUrl(raw: string): string {
   }
 }
 
-export function normalizeTelegramUsername(raw: string | null | undefined): string | null {
+export function normalizeTelegramUsername(
+  raw: string | null | undefined,
+): string | null {
   if (!raw) return null;
   const cleaned = raw.trim().replace(/^@+/, "");
   if (!/^[a-zA-Z0-9_]{3,64}$/.test(cleaned)) return null;
