@@ -256,13 +256,14 @@ describe("profileFormSchema", () => {
     assert.equal(res.success, true);
   });
 
-  it("requires projectTitle and projectPitch when ideaStatus is have_idea", () => {
+  it("accepts a minimal 4-field student profile", () => {
     const res = profileFormSchema.safeParse({
-      ...validPayload,
-      projectTitle: "",
-      projectPitch: "",
+      displayName: "Selam",
+      university: "Addis Ababa University",
+      primaryRole: "engineering",
+      elevatorPitch: "Building fast campus tools.",
     });
-    assert.equal(res.success, false);
+    assert.equal(res.success, true);
   });
 
   it("rejects javascript: URLs", () => {
