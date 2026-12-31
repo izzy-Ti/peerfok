@@ -1,28 +1,42 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { Avatar } from "./Avatar";
 import { LogoutButton } from "./LogoutButton";
 import { getCurrentUser } from "@/lib/auth";
 import { getPendingIncomingCount } from "@/lib/queries";
 
+interface NavItem {
+  href: string;
+  label: string;
+  count?: number;
+}
+
 export async function SiteHeader() {
   const user = await getCurrentUser();
   const pendingCount = user ? await getPendingIncomingCount(user.id) : 0;
 
-  const publicLinks = [
-    { href: "/", label: "Home" },
-    { href: "/projects", label: "Projects" },
-    { href: "/#how-it-works", label: "How it works" },
-    { href: "/#faq", label: "FAQ" },
-  ];
+  const leftLinks: NavItem[] = user
+    ? [
+        { href: "/discover", label: "Discover" },
+        { href: "/matches", label: "Matches", count: pendingCount },
+      ]
+    : [
+        { href: "/", label: "Home" },
+        { href: "/projects", label: "Projects" },
+      ];
 
-  const authLinks = [
-    { href: "/discover", label: "Discover" },
-    { href: "/matches", label: "Matches", count: pendingCount },
-    { href: "/projects", label: "Projects" },
-    { href: "/profile", label: "Profile" },
-  ];
+  const rightLinks: NavItem[] = user
+    ? [
+        { href: "/projects", label: "Projects" },
+        { href: "/profile", label: "Profile" },
+      ]
+    : [
+        { href: "/#how-it-works", label: "How it works" },
+        { href: "/#faq", label: "FAQ" },
+      ];
+
+  const plusHref = user ? "/projects/new" : "/login";
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#e6e1f2]/80 bg-white/90 backdrop-blur-md">
@@ -31,49 +45,58 @@ export async function SiteHeader() {
           <BrandLogo compact />
         </div>
 
-        {/* Center pipe-separated nav (reference aesthetic) */}
+        {/* Center nav with TikTok/YouTube-style + create button in the middle */}
         <nav
           aria-label="Main navigation"
-          className="hidden md:flex items-center gap-0 text-[13px] font-medium text-[#3f3b4d]"
+          className="hidden md:flex items-center text-[13px] font-medium text-[#3f3b4d]"
         >
-          {user
-            ? authLinks.map((item, idx) => (
-                <div key={item.href} className="flex items-center">
-                  {idx > 0 ? (
-                    <span
-                      aria-hidden="true"
-                      className="mx-4 h-3 w-px bg-[#d6cfe8]"
-                    />
-                  ) : null}
-                  <Link
-                    href={item.href}
-                    className="inline-flex items-center gap-1.5 py-1 hover:text-[#6d28d9] transition-colors"
-                  >
-                    <span>{item.label}</span>
-                    {item.count && item.count > 0 ? (
-                      <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#6d28d9] px-1 font-mono text-[10px] font-semibold text-white">
-                        {item.count}
-                      </span>
-                    ) : null}
-                  </Link>
-                </div>
-              ))
-            : publicLinks.map((item, idx) => (
-                <div key={item.href} className="flex items-center">
-                  {idx > 0 ? (
-                    <span
-                      aria-hidden="true"
-                      className="mx-4 h-3 w-px bg-[#d6cfe8]"
-                    />
-                  ) : null}
-                  <Link
-                    href={item.href}
-                    className="py-1 hover:text-[#6d28d9] transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                </div>
-              ))}
+          {leftLinks.map((item, idx) => (
+            <div key={item.href} className="flex items-center">
+              {idx > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="mx-4 h-3 w-px bg-[#d6cfe8]"
+                />
+              ) : null}
+              <Link
+                href={item.href}
+                className="inline-flex items-center gap-1.5 py-1 hover:text-[#6d28d9] transition-colors"
+              >
+                <span>{item.label}</span>
+                {item.count && item.count > 0 ? (
+                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#6d28d9] px-1 font-mono text-[10px] font-semibold text-white">
+                    {item.count}
+                  </span>
+                ) : null}
+              </Link>
+            </div>
+          ))}
+
+          <Link
+            href={plusHref}
+            aria-label="Post a project"
+            title="Post a project"
+            className="mx-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#6d28d9] text-white shadow-[0_6px_18px_-6px_rgba(109,40,217,0.65)] transition-all hover:scale-105 hover:bg-[#5b21b6] active:scale-95"
+          >
+            <Plus className="h-5 w-5 stroke-[2.6]" />
+          </Link>
+
+          {rightLinks.map((item, idx) => (
+            <div key={item.href} className="flex items-center">
+              {idx > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="mx-4 h-3 w-px bg-[#d6cfe8]"
+                />
+              ) : null}
+              <Link
+                href={item.href}
+                className="py-1 hover:text-[#6d28d9] transition-colors"
+              >
+                {item.label}
+              </Link>
+            </div>
+          ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2.5">
@@ -107,17 +130,17 @@ export async function SiteHeader() {
         </div>
       </div>
 
-      {/* Mobile horizontal nav */}
+      {/* Mobile bar with centered + button */}
       {user ? (
         <nav
           aria-label="Mobile navigation"
-          className="flex md:hidden items-center gap-1 overflow-x-auto border-t border-[#e6e1f2] bg-[#faf8ff] px-4 py-2 text-[12px] font-semibold text-[#3f3b4d]"
+          className="flex md:hidden items-center justify-between gap-1 border-t border-[#e6e1f2] bg-[#faf8ff] px-3 py-2 text-[12px] font-semibold text-[#3f3b4d]"
         >
-          {authLinks.map((item) => (
+          {leftLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-full px-3 py-1 inline-flex items-center gap-1.5 hover:bg-white hover:text-[#6d28d9]"
+              className="whitespace-nowrap rounded-full px-2.5 py-1 inline-flex items-center gap-1 hover:bg-white hover:text-[#6d28d9]"
             >
               <span>{item.label}</span>
               {item.count && item.count > 0 ? (
@@ -125,6 +148,24 @@ export async function SiteHeader() {
                   {item.count}
                 </span>
               ) : null}
+            </Link>
+          ))}
+
+          <Link
+            href="/projects/new"
+            aria-label="Post a project"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-white shadow-sm"
+          >
+            <Plus className="h-4 w-4 stroke-[2.6]" />
+          </Link>
+
+          {rightLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="whitespace-nowrap rounded-full px-2.5 py-1 hover:bg-white hover:text-[#6d28d9]"
+            >
+              {item.label}
             </Link>
           ))}
         </nav>
