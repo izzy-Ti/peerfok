@@ -5,7 +5,7 @@ import { AlertCircle, ArrowLeft, Lock, ShieldCheck, Send } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getTelegramBotUsername, isTelegramConfigured } from "@/lib/telegram";
 import { TelegramLoginButton } from "@/components/TelegramLoginButton";
-import { BrandLogo, SparkGlyph } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const ERROR_MESSAGES: Record<string, string> = {
   not_configured: "Telegram login is not configured on this server yet.",
@@ -43,8 +43,8 @@ async function LoginContent({
           className="pointer-events-none absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-[#4c1d95]/70 blur-[100px]"
         />
 
-        <div className="relative z-10 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#c4b5fd]">
-          <SparkGlyph className="h-4 w-4 text-[#a78bfa]" />
+        <div className="relative z-10 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#c4b5fd]">
+          <span className="inline-flex h-2 w-2 rounded-full bg-[#a78bfa]" aria-hidden="true" />
           <span>PeerFok · Telegram Access</span>
         </div>
 

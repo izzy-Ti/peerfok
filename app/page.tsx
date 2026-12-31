@@ -7,7 +7,6 @@ import { getPlatformStats, listPublicProjects } from "@/lib/queries";
 import { HeroScene } from "@/components/HeroScene";
 import { NetflixProjectShelf } from "@/components/NetflixProjectShelf";
 import { ProfileCard } from "@/components/ProfileCard";
-import { SparkGlyph } from "@/components/BrandLogo";
 
 const STEPS = [
   {
@@ -208,12 +207,17 @@ export default function HomePage() {
           <span className="block">Build Big</span>
           <span className="mt-1 flex items-center justify-center">
             <span>Match&nbsp;M</span>
-            <span
-              aria-hidden="true"
-              className="mx-[0.04em] inline-flex h-[0.76em] w-[0.76em] shrink-0 items-center justify-center rounded-full bg-[#6d28d9] text-white align-middle shadow-[0_10px_28px_-6px_rgba(109,40,217,0.65)]"
-            >
-              <SparkGlyph className="h-[0.52em] w-[0.52em]" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/peer-link-o.webp"
+              alt="O"
+              width={256}
+              height={256}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className="mx-[0.02em] inline-block h-[0.94em] w-[0.94em] shrink-0 select-none object-contain align-middle mix-blend-multiply animate-[spin_22s_linear_infinite] motion-reduce:animate-none"
+            />
             <span>re</span>
           </span>
         </h1>
