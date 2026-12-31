@@ -1,22 +1,6 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/constants";
 
-export function SparkGlyph({ className = "h-6 w-6" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        d="M16 1C17 10.5 21.5 15 31 16C21.5 17 17 21.5 16 31C15 21.5 10.5 17 1 16C10.5 15 15 10.5 16 1Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
 export function BrandLogo({
   href = "/",
   subtitle,

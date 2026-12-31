@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { SparkGlyph } from "./BrandLogo";
 
 export function HeroScene({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLElement | null>(null);
@@ -109,12 +108,12 @@ export function HeroScene({ children }: { children: React.ReactNode }) {
       />
       <div
         aria-hidden="true"
-        className="hero-float-reverse pointer-events-none absolute right-[13%] top-[24%] hidden text-[#09090b]/80 lg:block"
+        className="hero-float-reverse pointer-events-none absolute right-[13%] top-[24%] hidden lg:block"
         style={{
           transform: `translate3d(${tilt.x * 32}px, ${tilt.y * 20}px, 40px)`,
         }}
       >
-        <SparkGlyph className="h-8 w-8" />
+        <div className="h-9 w-9 rounded-full border-2 border-[#09090b]/25 bg-white/60 backdrop-blur-[2px]" />
       </div>
 
       {/* Minimal corner label in clean white space */}
